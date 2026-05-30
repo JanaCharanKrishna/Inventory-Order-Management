@@ -1,6 +1,20 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
+import { Alert, AlertDescription } from './ui/alert.jsx';
+import { Button } from './ui/button.jsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card.jsx';
+import { Input } from './ui/input.jsx';
+import { Label } from './ui/label.jsx';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from './ui/table.jsx';
+
 const emptyCustomer = {
   full_name: '',
   email: '',
@@ -53,90 +67,98 @@ function Customers({ customers, loading, onCreate, onDelete }) {
   };
 
   return (
-    <section className="split-layout">
-      <form className="surface form-panel" onSubmit={submit}>
-        <div className="section-heading">
-          <div>
-            <h2>Add Customer</h2>
-            <p>Email addresses are validated and must be unique.</p>
-          </div>
-        </div>
+    <section className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
+      <Card>
+        <CardHeader>
+          <CardTitle>Add Customer</CardTitle>
+          <CardDescription>Email addresses are validated and must be unique.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="grid gap-4" onSubmit={submit}>
+            {formError && (
+              <Alert variant="destructive">
+                <AlertDescription>{formError}</AlertDescription>
+              </Alert>
+            )}
 
-        {formError && <p className="form-error">{formError}</p>}
+            <div className="grid gap-2">
+              <Label htmlFor="customer-name">Full name</Label>
+              <Input
+                id="customer-name"
+                value={form.full_name}
+                onChange={(event) => updateField('full_name', event.target.value)}
+                required
+                maxLength="140"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="customer-email">Email address</Label>
+              <Input
+                id="customer-email"
+                type="email"
+                value={form.email}
+                onChange={(event) => updateField('email', event.target.value)}
+                required
+                maxLength="255"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="customer-phone">Phone number</Label>
+              <Input
+                id="customer-phone"
+                value={form.phone_number}
+                onChange={(event) => updateField('phone_number', event.target.value)}
+                required
+                maxLength="40"
+              />
+            </div>
 
-        <label>
-          <span>Full name</span>
-          <input
-            value={form.full_name}
-            onChange={(event) => updateField('full_name', event.target.value)}
-            required
-            maxLength="140"
-          />
-        </label>
-        <label>
-          <span>Email address</span>
-          <input
-            type="email"
-            value={form.email}
-            onChange={(event) => updateField('email', event.target.value)}
-            required
-            maxLength="255"
-          />
-        </label>
-        <label>
-          <span>Phone number</span>
-          <input
-            value={form.phone_number}
-            onChange={(event) => updateField('phone_number', event.target.value)}
-            required
-            maxLength="40"
-          />
-        </label>
+            <Button type="submit" disabled={loading}>
+              <Plus className="h-4 w-4" />
+              <span>Add customer</span>
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
 
-        <button className="primary-button" type="submit" disabled={loading}>
-          <Plus size={17} />
-          <span>Add customer</span>
-        </button>
-      </form>
-
-      <section className="surface list-panel">
-        <div className="section-heading">
-          <div>
-            <h2>Customers</h2>
-            <p>{customers.length} customer records.</p>
-          </div>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th className="actions-col">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+      <Card>
+        <CardHeader>
+          <CardTitle>Customers</CardTitle>
+          <CardDescription>{customers.length} customer records.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Phone</TableHead>
+                <TableHead className="w-24">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {customers.length === 0 ? (
-                <tr>
-                  <td colSpan="4" className="empty-cell">No customers yet</td>
-                </tr>
+                <TableRow>
+                  <TableCell colSpan="4" className="py-8 text-center text-muted-foreground">
+                    No customers yet
+                  </TableCell>
+                </TableRow>
               ) : customers.map((customer) => (
-                <tr key={customer.id}>
-                  <td>{customer.full_name}</td>
-                  <td>{customer.email}</td>
-                  <td>{customer.phone_number}</td>
-                  <td>
-                    <button className="icon-button danger" type="button" onClick={() => confirmDelete(customer)} title="Delete customer">
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
-                </tr>
+                <TableRow key={customer.id}>
+                  <TableCell className="font-semibold">{customer.full_name}</TableCell>
+                  <TableCell>{customer.email}</TableCell>
+                  <TableCell>{customer.phone_number}</TableCell>
+                  <TableCell>
+                    <Button variant="outline" size="icon" type="button" onClick={() => confirmDelete(customer)} title="Delete customer" className="text-destructive hover:text-destructive">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </section>
   );
 }

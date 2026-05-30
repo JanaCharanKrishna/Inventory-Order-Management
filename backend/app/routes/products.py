@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.cache import invalidate_dashboard_cache
 from app.database import get_db
 from app.models import Product
 from app.schemas import ProductCreate, ProductOut, ProductUpdate
@@ -29,6 +30,7 @@ def create_product(payload: ProductCreate, db: Session = Depends(get_db)) -> Pro
             status_code=status.HTTP_409_CONFLICT,
             detail="A product with this SKU already exists",
         ) from exc
+    invalidate_dashboard_cache()
     db.refresh(product)
     return product
 
@@ -60,6 +62,7 @@ def update_product(
             status_code=status.HTTP_409_CONFLICT,
             detail="A product with this SKU already exists",
         ) from exc
+    invalidate_dashboard_cache()
     db.refresh(product)
     return product
 
@@ -69,4 +72,5 @@ def delete_product(product_id: int, db: Session = Depends(get_db)) -> Response:
     product = get_product_or_404(product_id, db)
     db.delete(product)
     db.commit()
+    invalidate_dashboard_cache()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

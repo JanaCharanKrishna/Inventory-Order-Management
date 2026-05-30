@@ -16,6 +16,9 @@ class Settings(BaseSettings):
         default="http://localhost:5173,http://localhost",
         alias="CORS_ORIGINS",
     )
+    redis_url: str | None = Field(default=None, alias="REDIS_URL")
+    dashboard_cache_ttl_seconds: int = Field(default=60, ge=1, alias="DASHBOARD_CACHE_TTL_SECONDS")
+    seed_sample_data: bool = Field(default=True, alias="SEED_SAMPLE_DATA")
 
     @field_validator("database_url")
     @classmethod

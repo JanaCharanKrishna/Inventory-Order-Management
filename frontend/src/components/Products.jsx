@@ -2,6 +2,20 @@ import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { formatMoney } from './formatters.js';
+import { Alert, AlertDescription } from './ui/alert.jsx';
+import { Badge } from './ui/badge.jsx';
+import { Button } from './ui/button.jsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card.jsx';
+import { Input } from './ui/input.jsx';
+import { Label } from './ui/label.jsx';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from './ui/table.jsx';
 
 const emptyProduct = {
   name: '',
@@ -82,125 +96,134 @@ function Products({ products, loading, onCreate, onUpdate, onDelete }) {
   };
 
   return (
-    <section className="split-layout">
-      <form className="surface form-panel" onSubmit={submit}>
-        <div className="section-heading">
-          <div>
-            <h2>{editingId ? 'Update Product' : 'Add Product'}</h2>
-            <p>SKU values are normalized and must remain unique.</p>
-          </div>
-        </div>
+    <section className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
+      <Card>
+        <CardHeader>
+          <CardTitle>{editingId ? 'Update Product' : 'Add Product'}</CardTitle>
+          <CardDescription>SKU values are normalized and must remain unique.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="grid gap-4" onSubmit={submit}>
+            {formError && (
+              <Alert variant="destructive">
+                <AlertDescription>{formError}</AlertDescription>
+              </Alert>
+            )}
 
-        {formError && <p className="form-error">{formError}</p>}
+            <div className="grid gap-2">
+              <Label htmlFor="product-name">Product name</Label>
+              <Input
+                id="product-name"
+                value={form.name}
+                onChange={(event) => updateField('name', event.target.value)}
+                required
+                maxLength="120"
+              />
+            </div>
 
-        <label>
-          <span>Product name</span>
-          <input
-            value={form.name}
-            onChange={(event) => updateField('name', event.target.value)}
-            required
-            maxLength="120"
-          />
-        </label>
+            <div className="grid gap-2">
+              <Label htmlFor="product-sku">SKU/code</Label>
+              <Input
+                id="product-sku"
+                value={form.sku}
+                onChange={(event) => updateField('sku', event.target.value)}
+                required
+                maxLength="80"
+              />
+            </div>
 
-        <label>
-          <span>SKU/code</span>
-          <input
-            value={form.sku}
-            onChange={(event) => updateField('sku', event.target.value)}
-            required
-            maxLength="80"
-          />
-        </label>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+              <div className="grid gap-2">
+                <Label htmlFor="product-price">Price</Label>
+                <Input
+                  id="product-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.price}
+                  onChange={(event) => updateField('price', event.target.value)}
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="product-stock">Stock</Label>
+                <Input
+                  id="product-stock"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={form.quantity_in_stock}
+                  onChange={(event) => updateField('quantity_in_stock', event.target.value)}
+                  required
+                />
+              </div>
+            </div>
 
-        <div className="field-row">
-          <label>
-            <span>Price</span>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={form.price}
-              onChange={(event) => updateField('price', event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            <span>Stock</span>
-            <input
-              type="number"
-              min="0"
-              step="1"
-              value={form.quantity_in_stock}
-              onChange={(event) => updateField('quantity_in_stock', event.target.value)}
-              required
-            />
-          </label>
-        </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={loading}>
+                {editingId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                <span>{editingId ? 'Save product' : 'Add product'}</span>
+              </Button>
+              {editingId && (
+                <Button variant="outline" type="button" onClick={resetForm}>
+                  <X className="h-4 w-4" />
+                  <span>Cancel</span>
+                </Button>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
-        <div className="button-row">
-          <button className="primary-button" type="submit" disabled={loading}>
-            {editingId ? <Save size={17} /> : <Plus size={17} />}
-            <span>{editingId ? 'Save product' : 'Add product'}</span>
-          </button>
-          {editingId && (
-            <button className="secondary-button" type="button" onClick={resetForm}>
-              <X size={17} />
-              <span>Cancel</span>
-            </button>
-          )}
-        </div>
-      </form>
-
-      <section className="surface list-panel">
-        <div className="section-heading">
-          <div>
-            <h2>Products</h2>
-            <p>{products.length} products in catalog.</p>
-          </div>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>SKU</th>
-                <th>Price</th>
-                <th>Stock</th>
-                <th className="actions-col">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+      <Card>
+        <CardHeader>
+          <CardTitle>Products</CardTitle>
+          <CardDescription>{products.length} products in catalog.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>SKU</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Stock</TableHead>
+                <TableHead className="w-28">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {products.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="empty-cell">No products yet</td>
-                </tr>
+                <TableRow>
+                  <TableCell colSpan="5" className="py-8 text-center text-muted-foreground">
+                    No products yet
+                  </TableCell>
+                </TableRow>
               ) : products.map((product) => (
-                <tr key={product.id}>
-                  <td>{product.name}</td>
-                  <td><span className="code">{product.sku}</span></td>
-                  <td>{formatMoney(product.price)}</td>
-                  <td>
-                    <span className={`stock-pill ${product.quantity_in_stock <= 5 ? 'low' : ''}`}>
+                <TableRow key={product.id}>
+                  <TableCell className="font-semibold">{product.name}</TableCell>
+                  <TableCell><Badge variant="outline" className="font-mono">{product.sku}</Badge></TableCell>
+                  <TableCell>{formatMoney(product.price)}</TableCell>
+                  <TableCell>
+                    <Badge variant={product.quantity_in_stock <= 5 ? 'warning' : 'success'}>
                       {product.quantity_in_stock}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="row-actions">
-                      <button className="icon-button" type="button" onClick={() => editProduct(product)} title="Edit product">
-                        <Pencil size={16} />
-                      </button>
-                      <button className="icon-button danger" type="button" onClick={() => confirmDelete(product)} title="Delete product">
-                        <Trash2 size={16} />
-                      </button>
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="icon" type="button" onClick={() => editProduct(product)} title="Edit product">
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button variant="outline" size="icon" type="button" onClick={() => confirmDelete(product)} title="Delete product" className="text-destructive hover:text-destructive">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </section>
   );
 }

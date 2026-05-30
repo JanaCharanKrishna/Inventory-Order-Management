@@ -5,13 +5,25 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.database import init_db
+from app.cache import invalidate_dashboard_cache
+from app.database import SessionLocal, init_db
 from app.routes import customers, dashboard, orders, products
+from app.seed import seed_sample_data
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     init_db()
+    if settings.seed_sample_data:
+        db = SessionLocal()
+        try:
+            if seed_sample_data(db):
+                invalidate_dashboard_cache()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
     yield
 
 

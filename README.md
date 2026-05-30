@@ -8,6 +8,7 @@ Full-stack assessment project for managing products, customers, orders, and inve
 - Frontend: React, Vite
 - Database: PostgreSQL
 - Containerization: Docker, Docker Compose
+- Cache: Redis
 
 ## Features
 
@@ -19,6 +20,8 @@ Full-stack assessment project for managing products, customers, orders, and inve
 - Automatic stock reduction when orders are placed.
 - Stock restoration when orders are cancelled/deleted for products that still exist.
 - Dashboard summary for total products, customers, orders, and low-stock products.
+- Redis-backed dashboard summary caching with cache invalidation after mutations.
+- Automatic sample data seeding on first startup when the database is empty.
 - Responsive React UI with form validation and API error messages.
 
 ## Project Structure
@@ -111,8 +114,22 @@ Docker Compose:
 - `POSTGRES_USER`
 - `POSTGRES_PASSWORD`
 - `POSTGRES_PORT`
+- `REDIS_PORT`
 - `BACKEND_PORT`
 - `FRONTEND_PORT`
+- `DASHBOARD_CACHE_TTL_SECONDS`
+- `SEED_SAMPLE_DATA`
+
+Redis:
+
+- Docker Compose starts a Redis service and the backend uses `REDIS_URL=redis://redis:6379/0`.
+- The backend caches `GET /dashboard/summary` responses and invalidates that cache when products, customers, or orders change.
+- If `REDIS_URL` is missing outside Docker, the API still works without caching.
+
+Sample data:
+
+- `SEED_SAMPLE_DATA=true` seeds products, customers, and example orders only when the database has no products, customers, or orders.
+- Set `SEED_SAMPLE_DATA=false` for a completely empty production database.
 
 ## Deployment Notes
 

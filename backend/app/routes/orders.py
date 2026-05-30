@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.cache import invalidate_dashboard_cache
 from app.database import get_db
 from app.models import Customer, Order, OrderItem, Product
 from app.schemas import OrderCreate, OrderOut
@@ -91,6 +92,7 @@ def create_order(payload: OrderCreate, db: Session = Depends(get_db)) -> Order:
 
     order.total_amount = total
     db.commit()
+    invalidate_dashboard_cache()
     return get_order_or_404(order.id, db)
 
 
@@ -121,4 +123,5 @@ def delete_order(order_id: int, db: Session = Depends(get_db)) -> Response:
             product.quantity_in_stock += item.quantity
     db.delete(order)
     db.commit()
+    invalidate_dashboard_cache()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

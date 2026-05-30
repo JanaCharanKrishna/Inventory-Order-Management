@@ -12,6 +12,10 @@ import Customers from './components/Customers.jsx';
 import Dashboard from './components/Dashboard.jsx';
 import Orders from './components/Orders.jsx';
 import Products from './components/Products.jsx';
+import { Alert, AlertDescription } from './components/ui/alert.jsx';
+import { Badge } from './components/ui/badge.jsx';
+import { Button } from './components/ui/button.jsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs.jsx';
 
 const tabs = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -88,71 +92,83 @@ function App() {
   );
 
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <p className="eyebrow">Inventory operations</p>
-          <h1>Inventory & Order Management</h1>
-        </div>
-        <div className="header-actions">
-          <span className="api-chip" title="Connected backend API">{API_BASE_URL}</span>
-          <button className="icon-button" onClick={loadData} disabled={loading} title="Refresh data">
-            <RefreshCw size={18} />
-          </button>
+    <div className="ops-backdrop min-h-screen">
+      <header className="border-b bg-white/76 backdrop-blur">
+        <div className="container flex flex-col gap-5 py-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="success">Sample data loaded</Badge>
+              <Badge variant="secondary">Redis dashboard cache</Badge>
+            </div>
+            <div>
+              <p className="text-xs font-black uppercase text-primary">Inventory operations</p>
+              <h1 className="font-display text-3xl font-bold tracking-normal text-foreground md:text-4xl">
+                Inventory & Order Management
+              </h1>
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+            <Badge variant="outline" className="max-w-full truncate bg-white/80 px-3 py-2 font-mono text-xs">
+              {API_BASE_URL}
+            </Badge>
+            <Button variant="outline" size="icon" onClick={loadData} disabled={loading} title="Refresh data">
+              <RefreshCw className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       </header>
 
-      <nav className="tab-nav" aria-label="Primary">
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={activeTab === id ? 'active' : ''}
-            onClick={() => setActiveTab(id)}
-            type="button"
-          >
-            <Icon size={18} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
+      <main className="container grid-paper py-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="animate-fade-up">
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:inline-grid sm:w-auto sm:grid-cols-4">
+            {tabs.map(({ id, label, icon: Icon }) => (
+              <TabsTrigger key={id} value={id}>
+                <Icon className="h-4 w-4" />
+                <span>{label}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
-      {notice && (
-        <div className={`notice ${notice.type}`} role="status">
-          {notice.message}
-        </div>
-      )}
+          {notice && (
+            <Alert
+              className="mt-4"
+              variant={notice.type === 'error' ? 'destructive' : 'success'}
+            >
+              <AlertDescription>{notice.message}</AlertDescription>
+            </Alert>
+          )}
 
-      <main className="app-main">
-        {activeTab === 'dashboard' && (
-          <Dashboard summary={summary} loading={loading} />
-        )}
-        {activeTab === 'products' && (
-          <Products
-            products={products}
-            loading={loading}
-            onCreate={handlers.createProduct}
-            onUpdate={handlers.updateProduct}
-            onDelete={handlers.deleteProduct}
-          />
-        )}
-        {activeTab === 'customers' && (
-          <Customers
-            customers={customers}
-            loading={loading}
-            onCreate={handlers.createCustomer}
-            onDelete={handlers.deleteCustomer}
-          />
-        )}
-        {activeTab === 'orders' && (
-          <Orders
-            products={products}
-            customers={customers}
-            orders={orders}
-            loading={loading}
-            onCreate={handlers.createOrder}
-            onDelete={handlers.deleteOrder}
-          />
-        )}
+          <TabsContent value="dashboard">
+            <Dashboard summary={summary} loading={loading} />
+          </TabsContent>
+          <TabsContent value="products">
+            <Products
+              products={products}
+              loading={loading}
+              onCreate={handlers.createProduct}
+              onUpdate={handlers.updateProduct}
+              onDelete={handlers.deleteProduct}
+            />
+          </TabsContent>
+          <TabsContent value="customers">
+            <Customers
+              customers={customers}
+              loading={loading}
+              onCreate={handlers.createCustomer}
+              onDelete={handlers.deleteCustomer}
+            />
+          </TabsContent>
+          <TabsContent value="orders">
+            <Orders
+              products={products}
+              customers={customers}
+              orders={orders}
+              loading={loading}
+              onCreate={handlers.createOrder}
+              onDelete={handlers.deleteOrder}
+            />
+          </TabsContent>
+        </Tabs>
       </main>
     </div>
   );

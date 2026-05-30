@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.cache import invalidate_dashboard_cache
 from app.database import get_db
 from app.models import Customer
 from app.schemas import CustomerCreate, CustomerOut
@@ -29,6 +30,7 @@ def create_customer(payload: CustomerCreate, db: Session = Depends(get_db)) -> C
             status_code=status.HTTP_409_CONFLICT,
             detail="A customer with this email already exists",
         ) from exc
+    invalidate_dashboard_cache()
     db.refresh(customer)
     return customer
 
@@ -48,4 +50,5 @@ def delete_customer(customer_id: int, db: Session = Depends(get_db)) -> Response
     customer = get_customer_or_404(customer_id, db)
     db.delete(customer)
     db.commit()
+    invalidate_dashboard_cache()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

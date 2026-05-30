@@ -2,6 +2,27 @@ import { Plus, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { formatDate, formatMoney } from './formatters.js';
+import { Alert, AlertDescription } from './ui/alert.jsx';
+import { Badge } from './ui/badge.jsx';
+import { Button } from './ui/button.jsx';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card.jsx';
+import { Input } from './ui/input.jsx';
+import { Label } from './ui/label.jsx';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select.jsx';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from './ui/table.jsx';
 
 const emptyItem = { product_id: '', quantity: 1 };
 
@@ -90,164 +111,190 @@ function Orders({ products, customers, orders, loading, onCreate, onDelete }) {
   };
 
   return (
-    <section className="section-stack">
-      <form className="surface" onSubmit={submit}>
-        <div className="section-heading">
+    <section className="grid gap-5">
+      <Card>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2>Create Order</h2>
-            <p>The backend calculates totals and rejects orders with insufficient inventory.</p>
+            <CardTitle>Create Order</CardTitle>
+            <CardDescription>The backend calculates totals and rejects insufficient inventory.</CardDescription>
           </div>
-          <strong className="total-preview">{formatMoney(estimatedTotal)}</strong>
-        </div>
+          <Badge variant="success" className="w-fit px-3 py-1 text-sm">
+            {formatMoney(estimatedTotal)}
+          </Badge>
+        </CardHeader>
+        <CardContent>
+          <form className="grid gap-4" onSubmit={submit}>
+            {formError && (
+              <Alert variant="destructive">
+                <AlertDescription>{formError}</AlertDescription>
+              </Alert>
+            )}
 
-        {formError && <p className="form-error">{formError}</p>}
+            <div className="grid gap-2">
+              <Label>Customer</Label>
+              <Select value={customerId} onValueChange={setCustomerId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select customer" />
+                </SelectTrigger>
+                <SelectContent>
+                  {customers.map((customer) => (
+                    <SelectItem key={customer.id} value={String(customer.id)}>
+                      {customer.full_name} - {customer.email}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-        <label>
-          <span>Customer</span>
-          <select value={customerId} onChange={(event) => setCustomerId(event.target.value)} required>
-            <option value="">Select customer</option>
-            {customers.map((customer) => (
-              <option key={customer.id} value={customer.id}>{customer.full_name} - {customer.email}</option>
-            ))}
-          </select>
-        </label>
-
-        <div className="order-items">
-          {items.map((item, index) => {
-            const product = productsById.get(Number(item.product_id));
-            return (
-              <div className="order-item-row" key={`${index}-${item.product_id || 'new'}`}>
-                <label>
-                  <span>Product</span>
-                  <select
-                    value={item.product_id}
-                    onChange={(event) => updateItem(index, 'product_id', event.target.value)}
-                    required
+            <div className="grid gap-3">
+              {items.map((item, index) => {
+                const product = productsById.get(Number(item.product_id));
+                return (
+                  <div
+                    className="grid gap-3 rounded-lg border bg-white/70 p-3 md:grid-cols-[minmax(220px,1fr)_130px_120px_40px] md:items-end"
+                    key={`${index}-${item.product_id || 'new'}`}
                   >
-                    <option value="">Select product</option>
-                    {products.map((productOption) => (
-                      <option key={productOption.id} value={productOption.id}>
-                        {productOption.name} ({productOption.sku}) - {productOption.quantity_in_stock} in stock
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  <span>Quantity</span>
-                  <input
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={item.quantity}
-                    onChange={(event) => updateItem(index, 'quantity', event.target.value)}
-                    required
-                  />
-                </label>
-                <div className="item-subtotal">
-                  <span>Line</span>
-                  <strong>{formatMoney(product ? Number(product.price) * Number(item.quantity || 0) : 0)}</strong>
-                </div>
-                {items.length > 1 && (
-                  <button className="icon-button danger" type="button" onClick={() => removeItem(index)} title="Remove item">
-                    <X size={16} />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                    <div className="grid gap-2">
+                      <Label>Product</Label>
+                      <Select
+                        value={item.product_id}
+                        onValueChange={(value) => updateItem(index, 'product_id', value)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select product" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {products.map((productOption) => (
+                            <SelectItem key={productOption.id} value={String(productOption.id)}>
+                              {productOption.name} ({productOption.sku}) - {productOption.quantity_in_stock} in stock
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor={`order-quantity-${index}`}>Quantity</Label>
+                      <Input
+                        id={`order-quantity-${index}`}
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={item.quantity}
+                        onChange={(event) => updateItem(index, 'quantity', event.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="grid gap-2">
+                      <span className="text-sm font-bold text-muted-foreground">Line</span>
+                      <strong className="flex h-10 items-center rounded-md border bg-muted px-3 text-sm">
+                        {formatMoney(product ? Number(product.price) * Number(item.quantity || 0) : 0)}
+                      </strong>
+                    </div>
+                    {items.length > 1 && (
+                      <Button variant="outline" size="icon" type="button" onClick={() => removeItem(index)} title="Remove item" className="text-destructive hover:text-destructive">
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
 
-        <div className="button-row">
-          <button className="secondary-button" type="button" onClick={addItem}>
-            <Plus size={17} />
-            <span>Add line</span>
-          </button>
-          <button className="primary-button" type="submit" disabled={loading || products.length === 0 || customers.length === 0}>
-            <Plus size={17} />
-            <span>Create order</span>
-          </button>
-        </div>
-      </form>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" type="button" onClick={addItem}>
+                <Plus className="h-4 w-4" />
+                <span>Add line</span>
+              </Button>
+              <Button type="submit" disabled={loading || products.length === 0 || customers.length === 0}>
+                <Plus className="h-4 w-4" />
+                <span>Create order</span>
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
-      <section className="surface">
-        <div className="section-heading">
-          <div>
-            <h2>Orders</h2>
-            <p>{orders.length} orders recorded.</p>
-          </div>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Customer</th>
-                <th>Date</th>
-                <th>Total</th>
-                <th className="actions-col">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+      <Card>
+        <CardHeader>
+          <CardTitle>Orders</CardTitle>
+          <CardDescription>{orders.length} orders recorded.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order</TableHead>
+                <TableHead>Customer</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Total</TableHead>
+                <TableHead className="w-24">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {orders.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="empty-cell">No orders yet</td>
-                </tr>
+                <TableRow>
+                  <TableCell colSpan="5" className="py-8 text-center text-muted-foreground">
+                    No orders yet
+                  </TableCell>
+                </TableRow>
               ) : orders.map((order) => (
-                <tr key={order.id} className={selectedOrder?.id === order.id ? 'selected-row' : ''}>
-                  <td>
-                    <button className="link-button" type="button" onClick={() => setSelectedOrderId(String(order.id))}>
+                <TableRow key={order.id} className={selectedOrder?.id === order.id ? 'bg-accent/55' : ''}>
+                  <TableCell>
+                    <Button variant="link" className="h-auto p-0 font-black" type="button" onClick={() => setSelectedOrderId(String(order.id))}>
                       #{order.id}
-                    </button>
-                  </td>
-                  <td>{order.customer_name}</td>
-                  <td>{formatDate(order.created_at)}</td>
-                  <td>{formatMoney(order.total_amount)}</td>
-                  <td>
-                    <button className="icon-button danger" type="button" onClick={() => confirmDelete(order)} title="Cancel order">
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </TableCell>
+                  <TableCell className="font-semibold">{order.customer_name}</TableCell>
+                  <TableCell>{formatDate(order.created_at)}</TableCell>
+                  <TableCell>{formatMoney(order.total_amount)}</TableCell>
+                  <TableCell>
+                    <Button variant="outline" size="icon" type="button" onClick={() => confirmDelete(order)} title="Cancel order" className="text-destructive hover:text-destructive">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
       {selectedOrder && (
-        <section className="surface">
-          <div className="section-heading">
+        <Card>
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2>Order #{selectedOrder.id}</h2>
-              <p>{selectedOrder.customer_name} - {selectedOrder.customer_email}</p>
+              <CardTitle>Order #{selectedOrder.id}</CardTitle>
+              <CardDescription>{selectedOrder.customer_name} - {selectedOrder.customer_email}</CardDescription>
             </div>
-            <strong className="total-preview">{formatMoney(selectedOrder.total_amount)}</strong>
-          </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>SKU</th>
-                  <th>Unit price</th>
-                  <th>Quantity</th>
-                  <th>Line total</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Badge variant="success" className="w-fit px-3 py-1 text-sm">
+              {formatMoney(selectedOrder.total_amount)}
+            </Badge>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Product</TableHead>
+                  <TableHead>SKU</TableHead>
+                  <TableHead>Unit price</TableHead>
+                  <TableHead>Quantity</TableHead>
+                  <TableHead>Line total</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {selectedOrder.items.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.product_name}</td>
-                    <td><span className="code">{item.product_sku}</span></td>
-                    <td>{formatMoney(item.unit_price)}</td>
-                    <td>{item.quantity}</td>
-                    <td>{formatMoney(item.line_total)}</td>
-                  </tr>
+                  <TableRow key={item.id}>
+                    <TableCell className="font-semibold">{item.product_name}</TableCell>
+                    <TableCell><Badge variant="outline" className="font-mono">{item.product_sku}</Badge></TableCell>
+                    <TableCell>{formatMoney(item.unit_price)}</TableCell>
+                    <TableCell>{item.quantity}</TableCell>
+                    <TableCell>{formatMoney(item.line_total)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       )}
     </section>
   );
