@@ -15,6 +15,7 @@ node_modules/
 dist/
 .vite/
 npm-debug.log*
+*.log
 
 *.db
 *.sqlite3
