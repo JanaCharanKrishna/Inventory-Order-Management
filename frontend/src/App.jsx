@@ -96,10 +96,6 @@ function App() {
       <header className="border-b bg-white/76 backdrop-blur">
         <div className="container flex flex-col gap-5 py-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-2">
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="success">Sample data loaded</Badge>
-              <Badge variant="secondary">Redis dashboard cache</Badge>
-            </div>
             <div>
               <p className="text-xs font-black uppercase text-primary">Inventory operations</p>
               <h1 className="font-display text-3xl font-bold tracking-normal text-foreground md:text-4xl">
